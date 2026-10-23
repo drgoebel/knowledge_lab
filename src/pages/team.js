@@ -100,12 +100,30 @@ const TabsComponent = ({ personData }) => {
     return acc;
   }, {});
 
-  const categories = Object.keys(groupedPersons);
+ // Desired tab order (must match the category values in Contentful)
+const TAB_ORDER = [
+  "Affiliated Faculty",
+  "Researchers and Postdocs",
+  "Students",
+  "Alumni",
+];
 
-  // Set the first category as the default active tab
-  if (!activeTab && categories.length > 0) {
-    setActiveTab(categories[0]);
-  }
+// Optional: what to display on the tab if it differs from the Contentful value
+const TAB_LABELS = {
+  "Researchers and Postdocs": "Postdocs & Researchers",
+};
+
+const categories = Object.keys(groupedPersons).sort((a, b) => {
+  const indexA = TAB_ORDER.indexOf(a);
+  const indexB = TAB_ORDER.indexOf(b);
+  // Any category not in TAB_ORDER goes to the end
+  return (indexA === -1 ? Infinity : indexA) - (indexB === -1 ? Infinity : indexB);
+});
+
+// Set the first category as the default active tab
+if (!activeTab && categories.length > 0) {
+  setActiveTab(categories[0]);
+}
 
   return (
     <Container>
@@ -160,7 +178,7 @@ const TabsComponent = ({ personData }) => {
                 setActiveTab(category);
               }}
             >
-              {category}
+              {TAB_LABELS[category] || category}
             </Col>
           ))}
         </Row>
